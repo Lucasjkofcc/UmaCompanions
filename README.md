@@ -141,3 +141,5 @@ O resultado é `codigo_fonte/UmaCompanions.dll`. A arquitetura e as convenções
 - **Personagens:** Umamusume: Pretty Derby © Cygames. Este é um fan-mod sem fins lucrativos.
 - **Carregador:** [BepInEx 5](https://github.com/BepInEx/BepInEx), licença LGPL-2.1.
 - **Sprites padrão:** extraídos de *Umamusume: Pretty Derby – Party Dash* (© Cygames)
+
+Cygames por favor não me processa.
