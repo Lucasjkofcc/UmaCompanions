@@ -1,0 +1,180 @@
+==============================================================
+   UMA COMPANIONS 2.1 — mod de Hollow Knight
+   Haru Urara, Agnes Tachyon, Manhattan Cafe e mais 8 Umamusume
+==============================================================
+
+O QUE TEM NESTA PASTA
+---------------------
+  arquivos/               -> tudo que vai para a pasta do jogo:
+                             BepInEx 5.4.23.6 (o carregador de mods) + o mod + sprites
+  instalar_linux.sh       -> instalador para Linux / Steam Deck (Proton)
+  desinstalar_linux.sh    -> remove o mod e o BepInEx
+  instalar_windows.bat    -> instalador para Windows
+  sprites_alternativos/   -> desenhos originais (estilo chibi) para trocar os sprites
+  codigo_fonte/           -> código do mod, scripts de arte e build
+  TUTORIAL.txt            -> este arquivo
+
+REQUISITOS
+----------
+  - Hollow Knight da Steam, versão atual (Unity 6, de 2025 em diante).
+  - No Linux: rodando pelo Proton (a versão Windows do jogo).
+  - Nada mais: o BepInEx já vem incluído na pasta "arquivos".
+  - NÃO precisa da Modding API, do Scarab nem do Lumafly. Esses programas são da
+    versão antiga (1.5.78) e não funcionam com esta.
+
+
+==============================================================
+ INSTALAÇÃO — LINUX / STEAM DECK
+==============================================================
+1) Abra um terminal nesta pasta e rode:
+
+       chmod +x instalar_linux.sh
+       ./instalar_linux.sh
+
+   Ele procura o jogo sozinho. Se não achar, passe a pasta do jogo:
+
+       ./instalar_linux.sh "/caminho/para/steamapps/common/Hollow Knight"
+
+   (Para descobrir a pasta: Steam > botão direito no Hollow Knight >
+    Gerenciar > Ver arquivos locais.)
+
+2) PASSO OBRIGATÓRIO: na Steam, botão direito no Hollow Knight >
+   Propriedades > Geral > Opções de inicialização, e cole:
+
+       WINEDLLOVERRIDES="winhttp=n,b" %command%
+
+   Sem isso, o Proton ignora o BepInEx e o mod não carrega.
+
+3) Abra o jogo.
+
+Instalação manual (sem script): copie TODO o conteúdo de "arquivos/"
+para dentro da pasta do jogo (onde fica o hollow_knight.exe) e faça o passo 2.
+
+
+==============================================================
+ INSTALAÇÃO — WINDOWS
+==============================================================
+1) Clique duas vezes em instalar_windows.bat.
+   Se o jogo não estiver na pasta padrão da Steam, ele pede o caminho.
+   (Steam > botão direito no jogo > Gerenciar > Ver arquivos locais.)
+2) Abra o jogo. No Windows não precisa de opção de inicialização.
+
+
+==============================================================
+ COMO SABER SE FUNCIONOU
+==============================================================
+  - Depois de abrir o jogo uma vez, aparece o arquivo
+        <pasta do jogo>/BepInEx/LogOutput.log
+    e nele deve estar a linha:
+        [Info   :Uma Companions] Uma Companions carregado! Urara~!
+  - Carregue um save: uns 2 segundos depois, começa o prólogo
+    e a Tachyon, a Cafe e a Urara caem do céu ao seu lado.
+
+
+==============================================================
+ COMO JOGAR
+==============================================================
+  CIMA (perto de uma personagem) .... conversar / avançar o diálogo
+
+  COMPANHEIRAS: Haru Urara, Agnes Tachyon e Manhattan Cafe seguem você.
+    - Quando têm história para contar, aparece "quer te contar algo!".
+    - Senão, dão um efeito (recarga de 45 s):
+        Urara:   +35% de velocidade por 15 s, +1 máscara ou +ALMA
+        Tachyon: +60% de velocidade por 20 s, +2 máscaras, +ALMA
+                 ou... um experimento que falha.
+        Cafe:    +2 máscaras (café forte), +ALMA (presente da "Amiga")
+                 ou +45% de velocidade por 18 s
+    - A Tachyon às vezes dá pistas de onde está a próxima Uma perdida.
+
+  UMAS PERDIDAS: cada uma aparece na primeira sala que você visitar
+  na região dela, perto de onde você entrar:
+
+      Encruzilhada Esquecida ............... Special Week
+      Caminho Verde ........................ Silence Suzuka
+      Ermos Fúngicos ....................... Oguri Cap
+      Cidade das Lágrimas .................. Tokai Teio
+      Cânion da Névoa / Jardins da Rainha .. Mejiro McQueen
+      Ninho Profundo ....................... Gold Ship
+      Campos de Repouso .................... Rice Shower
+      Pico de Cristal ...................... Kitasan Black
+
+  Fale com ela: +100 Geo e ALMA. Depois ela vai para o acampamento em
+  Dirtmouth, onde você pode conversar com ela de novo.
+
+  HISTÓRIA: prólogo, 4 páginas do Diário de Laboratório da Tachyon,
+  2 memórias da Urara e 2 conversas da Cafe sobre os espíritos de
+  Hallownest e a "Amiga", liberadas conforme você encontra as Umas.
+  (Se o seu save já viu o prólogo, a Cafe chega com uma cena própria.)
+  Com as 8 encontradas, o epílogo dá a BÊNÇÃO DA PISTA
+  (+15% de velocidade permanente) e +500 Geo.
+
+  O progresso do mod é salvo separado para cada slot, em:
+      BepInEx/config/UmaCompanions/slot<N>.txt
+  (Apague esse arquivo para recomeçar a história do mod naquele slot.)
+
+
+==============================================================
+ CONFIGURAÇÃO
+==============================================================
+Depois de abrir o jogo uma vez, edite:
+    BepInEx/config/com.umacompanions.hollowknight.cfg
+
+    AgnesTachyon / HaruUrara /
+    ManhattanCafe ............... true/false (mostrar a companheira)
+    UmasPerdidas ................ true/false (história das Umas perdidas)
+    CooldownConversa ............ segundos entre os efeitos (padrão 45)
+    AlturaSprites ............... tamanho das personagens (padrão 1.7;
+                                  o Cavaleiro tem por volta de 1.3)
+
+
+==============================================================
+ TROCAR OS SPRITES
+==============================================================
+Os sprites ficam em:
+    <pasta do jogo>/BepInEx/plugins/UmaCompanions/sprites/
+
+Nomes dos arquivos (id = urara, tachyon, cafe, spe, suzuka, oguri, teio,
+mcqueen, golshi, rice, kitasan):
+    <id>_idle1.png, <id>_idle2.png, ...   animação parada
+    <id>_run1.png,  <id>_run2.png,  ...   animação correndo
+  ou só <id>.png para uma imagem fixa.
+
+  - Fundo transparente, personagem virada para a DIREITA,
+    pés encostados na borda de baixo da imagem.
+  - Imagens com até 160 px de altura ficam nítidas (pixel art).
+  - Se uma personagem não tiver arquivo, o mod usa uma pixel art embutida.
+
+Para usar os desenhos originais: apague os PNGs da pasta sprites/ do
+jogo e copie os de "sprites_alternativos/" no lugar.
+
+AVISO: os sprites que vêm em arquivos/ foram tirados do jogo
+"Umamusume: Pretty Derby – Party Dash" (© Cygames) e são só para uso
+pessoal. Se for compartilhar o mod, troque pelos de
+"sprites_alternativos/" antes.
+
+
+==============================================================
+ PROBLEMAS COMUNS
+==============================================================
+  * Nada acontece / não existe BepInEx/LogOutput.log
+      -> Linux: confira a opção de inicialização (passo 2).
+      -> Confira se o winhttp.dll está na mesma pasta do hollow_knight.exe.
+  * O log existe, mas não tem a linha "Uma Companions carregado"
+      -> Confira se o UmaCompanions.dll está em BepInEx/plugins/UmaCompanions/.
+  * A Uma perdida apareceu num lugar estranho
+      -> Apague a linha "spot_<id>=" do arquivo slot<N>.txt e entre de novo
+         numa sala da região: ela escolhe outro lugar perto de você.
+  * As personagens estão grandes ou pequenas demais
+      -> Ajuste AlturaSprites na configuração.
+
+DESINSTALAR
+  Linux:   ./desinstalar_linux.sh "/caminho/para/Hollow Knight"
+           (e apague a opção de inicialização na Steam)
+  Windows: apague BepInEx/, winhttp.dll, doorstop_config.ini e
+           changelog.txt da pasta do jogo.
+  Os saves do Hollow Knight não são afetados.
+
+CRÉDITOS
+  Mod: Uma Companions (código, história e desenhos alternativos)
+  Carregador: BepInEx 5 (https://github.com/BepInEx/BepInEx, licença LGPL-2.1)
+  Personagens: Umamusume: Pretty Derby © Cygames. Fan-mod sem fins lucrativos.
