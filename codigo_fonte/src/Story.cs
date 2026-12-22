@@ -145,8 +145,9 @@ namespace UmaCompanions
         private static Companion Teller(string owner)
         {
             var plugin = UmaCompanionsPlugin.Instance;
-            foreach (var c in plugin.Companions) if (c.Character.Id == owner) return c;
-            return plugin.Companions.Count > 0 ? plugin.Companions[0] : null;
+            foreach (var c in plugin.Companions) if (c.Character.Id == owner && !c.Hidden) return c;
+            foreach (var c in plugin.Companions) if (!c.Hidden) return c;
+            return null;
         }
 
         private static Entry NextFor(Companion c)

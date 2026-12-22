@@ -56,6 +56,57 @@ namespace UmaCompanions
             toastUntil = Time.time + seconds;
         }
 
+        // Alcance para conversar com uma Uma (companheira ou NPC)
+        internal static bool InTalkRange(Vector3 hero, Vector3 pos)
+        {
+            return Mathf.Abs(hero.x - pos.x) < 1.6f && Mathf.Abs(UmaCompanionsPlugin.HeroFeet() - pos.y) < 1.5f;
+        }
+
+        // Só a Uma mais próxima responde ao [Cima], para não falarem todas ao mesmo tempo
+        internal static MonoBehaviour ClosestTalker(Vector3 hero)
+        {
+            MonoBehaviour best = null; float bestD = float.MaxValue;
+            System.Action<MonoBehaviour> consider = m =>
+            {
+                if (m == null || !m.gameObject.activeInHierarchy) return;
+                Vector3 p = m.transform.position;
+                if (!InTalkRange(hero, p)) return;
+                float d = Mathf.Abs(hero.x - p.x);
+                if (d < bestD) { bestD = d; best = m; }
+            };
+            foreach (var c in UmaCompanionsPlugin.Instance.Companions) consider(c);
+            if (LostUmas.Instance != null) foreach (var n in LostUmas.Instance.Spawned) consider(n);
+            return best;
+        }
+
+        // O jogo também usa CIMA (banco, porta, NPC). Quando há uma dessas setas por perto,
+        // as Umas não respondem, para não disparar as duas coisas ao mesmo tempo.
+        internal static bool GamePromptNearby { get; private set; }
+        private float promptCheckAt;
+
+        private void CheckGamePrompts()
+        {
+            if (Time.unscaledTime < promptCheckAt) return;
+            promptCheckAt = Time.unscaledTime + 0.2f;
+            bool near = false;
+            var h = UmaCompanionsPlugin.Hero;
+            if (h != null)
+            {
+                try
+                {
+                    if (h.cState.nearBench) near = true;
+                    else
+                    {
+                        Vector2 hp = h.transform.position;
+                        foreach (var m in UnityEngine.Object.FindObjectsByType<PromptMarker>(FindObjectsSortMode.None))
+                            if (m.gameObject.activeInHierarchy && Vector2.Distance(m.transform.position, hp) < 4f) { near = true; break; }
+                    }
+                }
+                catch { }
+            }
+            GamePromptNearby = near;
+        }
+
         internal static bool UpPressed()
         {
             try { return InputHandler.Instance.inputActions.up.WasPressed; }
@@ -64,6 +115,7 @@ namespace UmaCompanions
 
         private void Update()
         {
+            CheckGamePrompts();
             if (!IsOpen) return;
             var h = UmaCompanionsPlugin.Hero;
             if (h == null || !UmaCompanionsPlugin.InGameplay()) { Close(); return; }
@@ -75,6 +127,8 @@ namespace UmaCompanions
                 if (!IsOpen) Close(true);
             }
         }
+
+        private readonly List<Rect> placed = new List<Rect>();
 
         private GUIStyle box, nameStyle, textStyle, hint, toastStyle, bubble, small;
 
@@ -104,7 +158,12 @@ namespace UmaCompanions
             var content = new GUIContent(text);
             float w = Mathf.Min(440, bubble.CalcSize(content).x + 20);
             float hgt = bubble.CalcHeight(content, w);
-            GUI.Box(new Rect(sp.x - w / 2, Screen.height - sp.y - hgt, w, hgt), content, bubble);
+            var r = new Rect(sp.x - w / 2, Screen.height - sp.y - hgt, w, hgt);
+            // Empilha balões que se sobreporiam
+            for (int i = 0; i < placed.Count; i++)
+                if (placed[i].Overlaps(r)) { r.y = placed[i].y - hgt - 6; i = -1; }
+            placed.Add(r);
+            GUI.Box(r, content, bubble);
         }
 
         public void DrawPrompt(Vector3 worldPos, string text, Color color)
@@ -121,6 +180,7 @@ namespace UmaCompanions
         {
             if (!UmaCompanionsPlugin.InGameplay()) return;
             if (box == null) InitStyles();
+            placed.Clear();
 
             // Balões/prompts das personagens
             foreach (var c in UmaCompanionsPlugin.Instance.Companions) c.DrawGUI(this);
@@ -133,7 +193,12 @@ namespace UmaCompanions
             }
 
             if (toast != null && Time.time < toastUntil)
-                GUI.Box(new Rect(Screen.width / 2 - 260, 40, 520, 44), toast, toastStyle);
+            {
+                var tc = new GUIContent(toast);
+                float tw = Mathf.Min(Screen.width - 40, Mathf.Max(520, toastStyle.CalcSize(tc).x + 30));
+                float th = Mathf.Max(44, toastStyle.CalcHeight(tc, tw) + 12);
+                GUI.Box(new Rect((Screen.width - tw) / 2, 40, tw, th), tc, toastStyle);
+            }
 
             if (IsOpen)
             {

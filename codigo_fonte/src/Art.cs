@@ -98,9 +98,15 @@ namespace UmaCompanions
         }
 
         // Camada 8 = Terrain no Hollow Knight
+        public const int TerrainMask = 1 << 8;
+
+        // Chão logo abaixo de origin. Se origin já está dentro do terreno (degrau, parede),
+        // não há chão válido: o raio atravessaria e acharia um piso mais baixo.
         public static bool FindGround(Vector2 origin, float dist, out float y)
         {
-            var hit = Physics2D.Raycast(origin, Vector2.down, dist, 1 << 8);
+            y = 0f;
+            if (Physics2D.OverlapPoint(origin, TerrainMask) != null) return false;
+            var hit = Physics2D.Raycast(origin, Vector2.down, dist, TerrainMask);
             y = hit.collider != null ? hit.point.y : 0f;
             return hit.collider != null;
         }

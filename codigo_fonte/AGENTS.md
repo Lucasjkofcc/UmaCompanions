@@ -37,10 +37,14 @@ uma história (prólogo, diários e epílogo). Todo o texto do jogo e da documen
 | `src/Characters.cs` | `CompanionDef` (Urara, Tachyon, Cafe), `Colors`, `Say.T/U/C/N` (falas), `UmaRoster.Lost` (8 Umas perdidas: região, pista, aparência, diálogos) |
 | `src/LostUmas.cs` | Posiciona as Umas perdidas na região delas e, depois de encontradas, em Dirtmouth (`Town`); `UmaNpc` |
 | `src/Story.cs` | Prólogo, chegada da Cafe (saves antigos), entradas de lore por companheira (`Owner`, `NeedFound`), epílogo e Bênção |
+| `src/PlayAs.cs` | "Jogar como": esconde o desenho do Cavaleiro (`MeshRenderer.forceRenderingOff`) e desenha uma Uma no lugar, escolhendo a pose pelo nome do clipe do `tk2dSpriteAnimator` do Cavaleiro; painel IMGUI no menu de pausa |
+| `src/Reactions.cs` | Reações das companheiras: `HeroController.OnTakenDamage/OnDeath`, banco (`PlayerData.atBench`), detector de região da Tachyon, chefes vencidos (campos `*Defeated`/`defeated*`/`killed<Chefe>` do `PlayerData`, lidos por reflexão) |
+| `src/DebugMode.cs` | `[Debug] ModoDebug`: painel no menu de pausa com teleporte (`GameManager.BeginSceneTransition`, sala + entrada conferidas nos arquivos `levelN`) e "liberar todas" no Jogar como |
 | `src/Dialogue.cs` | `DialogueUI`: caixa de diálogo IMGUI (Cima avança), balões, prompts, toasts |
 | `src/SaveData.cs` | Progresso por slot em `BepInEx/config/UmaCompanions/slot<N>.txt` (`chave=valor`) |
 | `src/Art.cs` | `PixelArt` (pixel art de reserva a partir de texto, raycast de chão), `SpriteSet` e carga de PNG, `UmaLook` (molde de pixel art) |
 | `art/draw_umas.py` | Desenha os sprites alternativos originais (chibi) com **pycairo** → `sprites/` |
+| `art/import_player.py` | Gera `sprites/player/<id>/` (quadros 64×64 inteiros, pés na borda de baixo) a partir dos ZIPs do Party Dash, com o mapa estado → animação |
 | `art/import_partydash.py` | Converte os sprites do Party Dash que o usuário baixou → `sprites_partydash/` |
 | `sprites/` | Desenhos originais (podem ser distribuídos) |
 | `sprites_partydash/` | Sprites oficiais extraídos (© Cygames; só uso pessoal, **não distribuir**) |
@@ -51,14 +55,19 @@ uma história (prólogo, diários e epílogo). Todo o texto do jogo e da documen
   `UnityEngine.SceneManagement.SceneManager` com o nome completo.
 - A troca de cena é detectada **por polling** em `Plugin.Update` (comparando o nome da cena ativa),
   não por eventos.
-- Chão = **camada 8 (Terrain)**. Os pés do Cavaleiro ficam em `hero.y - 0.65`. O raycast de chão das
+- Chão = **camada 8 (Terrain)**. Os pés do Cavaleiro: use `UmaCompanionsPlugin.HeroFeet()` (base do Collider2D dele).
+  O antigo `hero.y - 0.65` deixava a Uma controlada flutuando. O raycast de chão das
   companheiras parte de `hero.y + 0.2`. Mais alto que isso, elas sobem em plataformas acima da cabeça.
+- O Cima também é do jogo (banco, porta, NPC). `DialogueUI.GamePromptNearby` (seta `PromptMarker` ativa a até 4 unidades,
+  ou `cState.nearBench`) bloqueia as conversas das Umas.
 - Entrada do jogador: `InputHandler.Instance.inputActions.up.WasPressed` (InControl, dentro do
   `Assembly-CSharp`). Não use `UnityEngine.Input`.
 - APIs úteis já verificadas: `HeroController.SilentInstance`, `.cState.facingRight/onGround`,
   `.acceptingInput`, `.transitionState`, `.AddHealth/AddMPCharge/AddGeo`, `RUN_SPEED`,
   `RUN_SPEED_CH`, `RUN_SPEED_CH_COMBO`; `PlayerData.instance.health/maxHealth`;
   `GameManager.instance.IsGameplayScene()`, `.IsInSceneTransition`, `.profileID`.
+- Entradas de sala (gates) de uma cena: a ordem das cenas está em `globalgamemanagers` (caminhos `Assets/...unity`,
+  índice i → arquivo `level<i>`); os nomes `left1/right1/top1/bot1/door1` aparecem como strings nesse arquivo.
 - Para inspecionar o `Assembly-CSharp`, escreva um dumper de reflexão em C#, compile com o mesmo csc
   e rode via wine.
 - C# 7.3: nada de `switch` expressions, records ou `using` declarations.
@@ -81,6 +90,13 @@ uma história (prólogo, diários e epílogo). Todo o texto do jogo e da documen
   Altura no jogo = config `AlturaSprites` (padrão 1.7; o Cavaleiro tem ~1.3).
   Imagens com até 160 px de altura usam filtro Point (pixel art nítida).
 - Party Dash: quadros de 64×64 por personagem; **animação `100` = parada (4), `102` = correndo (6)**.
+  Numeração igual para as 9 jogáveis. Usadas no modo jogável: 101 andar, 111 dash, 151/152/153
+  subir/pico/cair, 330 giro (pulo duplo), 110 aterrissar, 812 parede, 820 ataque, 824 ataque para cima,
+  830 bola (ataque para baixo), 310 dano, 320 derrota, 940 concentrar, 870 magia, 130 agachar (banco), 813 olhar para cima.
+  A Teio tem fundo verde em 870/940 (o script remove).
+- Clipes do Cavaleiro (tk2d, em `TeamCherry.TK2D.dll`): `Idle`, `Run`, `Airborne`, `Land`, `Dash`, `Wall Slide`,
+  `Double Jump`, `Slash`, `UpSlash`, `DownSlash`, `Focus`, `Fireball1 Cast`, `Recoil`, `Death`, `Sit`, `LookUp`...
+  Clipes novos aparecem no log em nível Debug.
   Ignore os arquivos `*l.png`/`*r.png`, que são peças soltas. **Todos os originais olham para a
   esquerda**, inclusive as folhas da Urara e da Rice, então `mirror=True`. As folhas da Urara e da
   Rice têm um selo "Ripped by" que é recortado.

@@ -1,5 +1,5 @@
 ==============================================================
-   UMA COMPANIONS 2.1 — mod de Hollow Knight
+   UMA COMPANIONS 2.2 — mod de Hollow Knight
    Haru Urara, Agnes Tachyon, Manhattan Cafe e mais 8 Umamusume
 ==============================================================
 
@@ -84,7 +84,13 @@ para dentro da pasta do jogo (onde fica o hollow_knight.exe) e faça o passo 2.
                  ou... um experimento que falha.
         Cafe:    +2 máscaras (café forte), +ALMA (presente da "Amiga")
                  ou +45% de velocidade por 18 s
-    - A Tachyon às vezes dá pistas de onde está a próxima Uma perdida.
+      O tempo da velocidade pausa em cutscenes, diálogos e trocas de sala.
+    - A Tachyon às vezes dá pistas de onde está a próxima Uma perdida,
+      e avisa quando você entra na região de uma Uma ainda perdida.
+    - Elas reagem a dano, vida baixa e morte, sentam e cochilam com
+      você no banco e comemoram quando você derrota um chefe.
+    - Perto de banco, porta ou NPC do jogo, o CIMA é do jogo.
+    - O menu de pausa mostra as Umas encontradas e as regiões que faltam.
 
   UMAS PERDIDAS: cada uma aparece na primeira sala que você visitar
   na região dela, perto de onde você entrar:
@@ -125,6 +131,22 @@ Depois de abrir o jogo uma vez, edite:
     CooldownConversa ............ segundos entre os efeitos (padrão 45)
     AlturaSprites ............... tamanho das personagens (padrão 1.7;
                                   o Cavaleiro tem por volta de 1.3)
+    Altura (JogarComo) .......... tamanho da Uma controlada (padrão 1.6)
+    ModoDebug (Debug) ........... true = painel de debug no menu de pausa
+                                  (canto esquerdo): teleporta até cada Uma
+                                  perdida ou até Dirtmouth
+    LiberarTodas (Debug) ........ true = todas liberadas no Jogar como
+    BonusVelocidade ............. % de velocidade extra jogando com uma
+                                  Uma (padrão 20; 0 desliga)
+
+  JOGAR COMO UMA UMA: pause o jogo e use os botões < e > do painel
+  "Uma Companions - Jogar como", no canto superior direito (com o
+  mouse). A escolha fica em cada save (save novo = Cavaleiro).
+  Golpes e habilidades são do Cavaleiro, mas a Uma corre
+  20% mais rápido. Tachyon e Cafe já vêm liberadas; as outras só
+  depois de encontradas no save.
+  Os quadros ficam em sprites/player/<id>/ e são gerados pelo
+  codigo_fonte/art/import_player.py.
 
 
 ==============================================================

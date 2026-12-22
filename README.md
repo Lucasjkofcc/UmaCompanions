@@ -2,7 +2,7 @@
 
 Mod de **Hollow Knight** que traz as Umamusume para Hallownest. Haru Urara, Agnes Tachyon e Manhattan Cafe acompanham o Cavaleiro, e outras oito estão perdidas pelo reino, esperando você encontrá-las.
 
-Versão 2.1.0 · BepInEx 5.4.23.6 (já incluído) · textos em português (pt-BR)
+Versão 2.2.0 · BepInEx 5.4.23.6 (já incluído) · textos em português (pt-BR)
 
 ## Requisitos
 
@@ -62,6 +62,20 @@ Aperte **Cima** perto de uma personagem para conversar e avançar o diálogo.
 | Agnes Tachyon | +60% de velocidade por 20 s, +2 máscaras, ALMA... ou um experimento que falha |
 | Manhattan Cafe | +45% de velocidade por 18 s, +2 máscaras ou ALMA |
 
+O tempo da velocidade só corre enquanto você controla o Cavaleiro: não gasta em cutscenes, diálogos ou trocas de sala.
+
+Perto de um banco, porta ou NPC do jogo, o Cima é do jogo: as Umas só respondem quando não há uma dessas setas por perto.
+
+**O que mais elas fazem:**
+
+- Reagem quando você leva dano, avisam quando sobra uma máscara e comemoram quando você volta depois de morrer.
+- No banco, sentam com você, puxam conversa e acabam cochilando ("Zzz...").
+- Comemoram quando você derrota um chefe.
+- A Tachyon avisa quando você entra na região de uma Uma que ainda não foi encontrada.
+- Pulam e caem para acompanhar você em plataformas, sem atravessar paredes.
+
+**Menu de pausa.** Além do "Jogar como", mostra quantas Umas você encontrou e em que região estão as que faltam.
+
 **Umas perdidas.** Cada uma aparece na primeira sala que você visitar na região dela. Encontrá-la rende 100 Geo e ALMA, e depois ela vai para o acampamento em Dirtmouth.
 
 <details>
@@ -82,6 +96,14 @@ Com as oito encontradas, o epílogo dá +15% de velocidade permanente e 500 Geo.
 
 </details>
 
+## Jogar como uma Uma
+
+Pause o jogo. No canto superior direito aparece o painel **Uma Companions - Jogar como**: clique em `<` ou `>` para trocar entre o Cavaleiro e Agnes Tachyon, Manhattan Cafe, Special Week, Silence Suzuka, Tokai Teio, Mejiro McQueen, Oguri Cap, Gold Ship e Kitasan Black. O painel usa o mouse. A escolha fica guardada em cada save: um save em que você nunca escolheu uma Uma começa com o Cavaleiro, e as Umas de um save não passam para outro.
+
+A Tachyon e a Cafe estão liberadas desde o começo. As outras aparecem na lista depois que você as encontra naquele save (se as Umas perdidas estiverem desligadas, todas ficam liberadas). Jogando com uma Uma, você corre 20% mais rápido; isso se soma ao buff das companheiras e à Bênção.
+
+Só o visual muda: os golpes, a vida e as habilidades continuam sendo os do Cavaleiro. As animações seguem o que o Cavaleiro está fazendo (correr, pular, pulo duplo, dash, ataques para os lados, para cima e para baixo, parede, magia, concentrar, dano, morte, banco). Parada por alguns segundos, a Uma faz uma pose de espera; ao encontrar uma Uma perdida ou vencer um chefe, ela comemora. Quando você troca de personagem, as companheiras comentam. Se você escolher a Tachyon ou a Cafe, ela sai do grupo de companheiras enquanto você a controla. A Haru Urara e a Rice Shower não estão na lista porque os sprites delas no Party Dash só têm corrida.
+
 ## Configuração
 
 Depois de abrir o jogo uma vez, edite `BepInEx/config/com.umacompanions.hollowknight.cfg` e reinicie o jogo:
@@ -92,6 +114,10 @@ Depois de abrir o jogo uma vez, edite `BepInEx/config/com.umacompanions.hollowkn
 | `UmasPerdidas` | `true` | Espalha as outras Umas por Hallownest |
 | `CooldownConversa` | `45` | Segundos entre os efeitos de cada companheira |
 | `AlturaSprites` | `1.7` | Altura das personagens (o Cavaleiro tem cerca de 1.3) |
+| `Altura` (seção `JogarComo`) | `1.6` | Altura da Uma controlada |
+| `ModoDebug` (seção `Debug`) | `false` | Painel de debug no menu de pausa: teleporte até cada Uma perdida e até o acampamento |
+| `LiberarTodas` (seção `Debug`) | `false` | Com o debug ligado, libera todas no "Jogar como" sem encontrá-las (também dá para marcar no painel) |
+| `BonusVelocidade` | `20` | Velocidade de corrida extra (%) jogando com uma Uma; `0` desliga |
 
 O progresso do mod fica em `BepInEx/config/UmaCompanions/slot<N>.txt`, um arquivo por slot. Apague o arquivo para recomeçar a história naquele slot.
 

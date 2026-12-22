@@ -65,7 +65,7 @@ namespace UmaCompanions
             var h = UmaCompanionsPlugin.Hero;
             spot = Vector2.zero;
             Vector2 hp = h.transform.position;
-            float feet = hp.y - 0.65f;
+            float feet = UmaCompanionsPlugin.HeroFeet();
             float facing = h.cState.facingRight ? 1f : -1f;
             foreach (float dir in new[] { facing, -facing })
                 foreach (float extra in new[] { 0f, 1f, -1f, 2f, 3f })
@@ -93,6 +93,8 @@ namespace UmaCompanions
             spawned.Add(npc);
         }
 
+        public IEnumerable<UmaNpc> Spawned { get { return spawned; } }
+
         public void DrawGUI(DialogueUI ui)
         {
             foreach (var n in spawned) if (n != null) n.DrawGUI(ui);
@@ -106,6 +108,7 @@ namespace UmaCompanions
             save.SetFound(u.Id);
             var h = UmaCompanionsPlugin.Hero;
             if (h != null) { h.AddGeo(100); h.AddMPCharge(33); }
+            PlayAs.Cheer(2.5f);
             DialogueUI.Instance.Toast("Umamusume encontrada: " + u.Name + "  (" + save.FoundCount + "/" + UmaRoster.Lost.Count + ")  +100 Geo", 5f);
             if (plugin.Urara != null) plugin.Urara.Say(save.FoundCount == UmaRoster.Lost.Count ? "TODO MUNDO! Achamos todo mundo! Vamos falar com a Tachyon!" : "Mais uma! Urara~!", 3f);
         }
@@ -150,9 +153,9 @@ namespace UmaCompanions
             float bob = set != null && set.Idle.Length > 1 ? 0f : Found ? Mathf.Abs(Mathf.Sin(Time.time * 2.2f + phase)) * 0.04f : Mathf.Sin(Time.time * 1.5f + phase) * 0.02f;
             sr.transform.localPosition = new Vector3(0, bob, 0);
 
-            near = Mathf.Abs(hp.x - transform.position.x) < 1.6f && Mathf.Abs(hp.y - 0.65f - transform.position.y) < 1.5f;
+            near = DialogueUI.InTalkRange(hp, transform.position) && DialogueUI.ClosestTalker(hp) == (object)this;
             var dlg = DialogueUI.Instance;
-            if (near && !dlg.IsOpen && hero.acceptingInput && DialogueUI.UpPressed())
+            if (near && !dlg.IsOpen && hero.acceptingInput && !DialogueUI.GamePromptNearby && DialogueUI.UpPressed())
             {
                 if (!Found)
                 {
@@ -173,7 +176,7 @@ namespace UmaCompanions
             if (ui.IsOpen) return;
             Vector3 top = transform.position + Vector3.up * 1.9f;
             if (line != null) ui.DrawBubble(top, Data.Name + ": " + line);
-            else if (near) ui.DrawPrompt(top, Found ? "[Cima] Conversar com " + Data.Name : "[Cima] ???  (uma Umamusume perdida!)", Data.Color);
+            else if (near && !DialogueUI.GamePromptNearby) ui.DrawPrompt(top, Found ? "[Cima] Conversar com " + Data.Name : "[Cima] ???  (uma Umamusume perdida!)", Data.Color);
         }
     }
 }

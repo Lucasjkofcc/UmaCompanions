@@ -35,6 +35,22 @@ namespace UmaCompanions
 
         public virtual string IdleLine() { return IdleLines[Random.Range(0, IdleLines.Length)]; }
 
+        // Reações (Reactions.cs)
+        public virtual string[] HurtLines { get { return new[] { "Cuidado!" }; } }
+        public virtual string[] LowHealthLines { get { return new[] { "Você está quase sem máscaras!" }; } }
+        public virtual string[] ReviveLines { get { return new[] { "Você voltou!" }; } }
+        public virtual string[] BenchLines { get { return new[] { "Que bom descansar um pouco." }; } }
+
+        public virtual string[] VictoryLines { get { return new[] { "Vencemos!" }; } }
+
+        // Comentário quando o jogador troca de personagem no menu de pausa
+        public virtual string SwapLine(string id, string name)
+        {
+            if (id == "") return "Voltou a ser o Cavaleiro? Combina com você.";
+            return "Agora você é a " + name + "? Que estranho...";
+        }
+        public static string Pick(string[] a) { return a[Random.Range(0, a.Length)]; }
+
         protected static Color32 Hex(string h) { return PixelArt.Hex(h); }
 
         protected static bool Heal(HeroController hero, int amount)
@@ -99,6 +115,19 @@ namespace UmaCompanions
             "Será que tem cenoura em Hallownest?",
             "Quando acharmos todo mundo, vamos fazer uma festa!",
         }; } }
+
+        public override string[] HurtLines { get { return new[] { "Ai! Cavaleirinho!", "Não deixa ele te bater!", "Força! Levanta!" }; } }
+        public override string[] LowHealthLines { get { return new[] { "Cavaleirinho, você tá machucado! Fala comigo, eu te ajudo!", "Só uma máscara! Cuidado, cuidado!" }; } }
+        public override string[] ReviveLines { get { return new[] { "Você voltou! A Urara sabia! Ninguém desiste nessa corrida!", "Caiu, mas levantou! Igualzinho à Urara!" }; } }
+        public override string[] VictoryLines { get { return new[] { "GANHAMOS! A gente ganhou! Primeiro lugar! Urara~!", "Viu? Viu?! Ninguém segura a gente!", "Vitória! Isso merece uma cenoura gigante!" }; } }
+        public override string SwapLine(string id, string name)
+        {
+            if (id == "") return "Cavaleirinho de novo! A Urara gosta do seu chifrinho!";
+            if (id == "spe") return "Spe-chan?! Não, espera... é o cavaleirinho vestido de Spe-chan! Urara~!";
+            if (id == "tachyon") return "Duas Tachyon-san?! Agora sim tudo vai explodir!";
+            return "Uau! Você virou a " + name + "! Vamos apostar corrida!";
+        }
+        public override string[] BenchLines { get { return new[] { "Pausa pra cenoura! ...Ninguém trouxe cenoura?", "Ufa! Esse banco é duro, mas é quentinho!", "Depois daqui a gente corre mais, tá?" }; } }
 
         public override string Interact(HeroController hero)
         {
@@ -180,6 +209,19 @@ namespace UmaCompanions
             return base.IdleLine();
         }
 
+        public override string[] HurtLines { get { return new[] { "Impacto registrado. Anotado.", "Hm! Resistência à dor: alta. Interessante.", "Cuidado com o meu espécime!" }; } }
+        public override string[] LowHealthLines { get { return new[] { "Seus sinais vitais estão péssimos, cobaia. Fale comigo. AGORA.", "Uma máscara só? Não morra antes do fim do experimento." }; } }
+        public override string[] ReviveLines { get { return new[] { "Fascinante! Você se recompôs de novo. Esse corpo não segue nenhuma regra.", "Morte e retorno... preciso de uma amostra dessa sua sombra." }; } }
+        public override string[] VictoryLines { get { return new[] { "Espécime hostil neutralizado. Vou coletar uma amostra antes que esfrie.", "Resultado excelente! Sua eficiência de combate supera as projeções.", "Hahaha! Mais um dado para a minha tese!" }; } }
+        public override string SwapLine(string id, string name)
+        {
+            if (id == "") return "Reversão completa. Que pena, eu gostava da aparência nova.";
+            if (id == "tachyon") return "Hm. Então é assim que eu fico vista de fora. Magnífica, como esperado.";
+            if (id == "cafe") return "Cafe, a Amiga vai ficar confusa. Anote: efeito colateral da Fórmula de Transferência.";
+            return "Transferência de aparência para " + name + ": sucesso! Não conte a ela.";
+        }
+        public override string[] BenchLines { get { return new[] { "Intervalo para coleta de dados. Fique parado, cobaia.", "Esses bancos restauram as suas máscaras. Preciso desmontar um.", "Descanse. Músculos cansados correm mal." }; } }
+
         public override string Interact(HeroController hero)
         {
             switch (Random.Range(0, 4))
@@ -227,6 +269,19 @@ namespace UmaCompanions
             "Não olhe agora... mas tem alguém nos seguindo. Tudo bem. É só a Amiga.",
             "Os fantasmas deste reino são educados. Mais que certas cientistas.",
         }; } }
+
+        public override string[] HurtLines { get { return new[] { "...!", "A Amiga não gostou disso.", "Atrás de você." }; } }
+        public override string[] LowHealthLines { get { return new[] { "Sua alma está fraca. Venha cá, eu tenho café.", "A Amiga está preocupada. Eu também." }; } }
+        public override string[] ReviveLines { get { return new[] { "Bem-vindo de volta. A Amiga segurou a sua mão no caminho.", "Os mortos daqui não quiseram você. Ainda bem." }; } }
+        public override string[] VictoryLines { get { return new[] { "...Ele descansa agora. Os espíritos agradecem.", "A Amiga bateu palmas. Eu também.", "Vitória. Isso pede um café duplo." }; } }
+        public override string SwapLine(string id, string name)
+        {
+            if (id == "") return "...O Cavaleiro voltou. A Amiga sente falta dos chifres.";
+            if (id == "cafe") return "...Eu. Você está... me imitando? A Amiga achou engraçado.";
+            if (id == "tachyon") return "Agora são duas Tachyon-san. ...Vou precisar de mais café.";
+            return "...Agora você parece a " + name + ". Os espíritos não se enganam, mas eu finjo que sim.";
+        }
+        public override string[] BenchLines { get { return new[] { "...Hora do café.", "Este banco é calmo. Os espíritos não vêm aqui.", "A Amiga sentou do seu lado. Não se mexa." }; } }
 
         public override string Interact(HeroController hero)
         {

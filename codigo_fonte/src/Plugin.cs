@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace UmaCompanions
 {
-    [BepInPlugin("com.umacompanions.hollowknight", "Uma Companions", "2.1.0")]
+    [BepInPlugin("com.umacompanions.hollowknight", "Uma Companions", "2.2.0")]
     public class UmaCompanionsPlugin : BaseUnityPlugin
     {
         internal static UmaCompanionsPlugin Instance;
@@ -19,6 +19,10 @@ namespace UmaCompanions
         internal ConfigEntry<bool> EnableLostUmas;
         internal ConfigEntry<float> TalkCooldown;
         internal ConfigEntry<float> SpriteHeight;
+        internal ConfigEntry<float> PlayerHeight;
+        internal ConfigEntry<float> PlayAsSpeedBonus;
+        internal ConfigEntry<bool> DebugMode;
+        internal ConfigEntry<bool> DebugUnlockAll;
         internal static string SpriteDir;
 
         internal readonly List<Companion> Companions = new List<Companion>();
@@ -40,11 +44,18 @@ namespace UmaCompanions
             EnableLostUmas = Config.Bind("Historia", "UmasPerdidas", true, "Espalhar as outras Umamusume por Hallownest");
             TalkCooldown = Config.Bind("Geral", "CooldownConversa", 45f, "Segundos entre os efeitos de cada companheira");
             SpriteHeight = Config.Bind("Visual", "AlturaSprites", 1.7f, "Altura das imagens PNG no jogo (o Cavaleiro tem ~1.3)");
+            PlayerHeight = Config.Bind("JogarComo", "Altura", 1.6f, "Altura da Uma controlada no jogo (o Cavaleiro tem ~1.3)");
+            PlayAsSpeedBonus = Config.Bind("JogarComo", "BonusVelocidade", 20f, "Velocidade de corrida extra (%) enquanto joga com uma Uma. 0 = sem bônus.");
+            DebugMode = Config.Bind("Debug", "ModoDebug", false, "Mostra no menu de pausa um painel para teleportar até cada Uma perdida e liberar todas no Jogar como.");
+            DebugUnlockAll = Config.Bind("Debug", "LiberarTodas", false, "Com o modo debug ligado: todas as Umas ficam disponíveis no Jogar como, mesmo sem encontrá-las.");
             SpriteDir = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Info.Location), "sprites");
 
             Root = new GameObject("UmaCompanions");
             DontDestroyOnLoad(Root);
             Root.AddComponent<DialogueUI>();
+            Root.AddComponent<PlayAs>();
+            Root.AddComponent<Reactions>();
+            Root.AddComponent<DebugMode>();
 
             if (EnableUrara.Value)
                 Companions.Add(Urara = Companion.Create(Root.transform, new HaruUrara(), 1.3f));
@@ -59,6 +70,25 @@ namespace UmaCompanions
         internal static HeroController Hero
         {
             get { try { return HeroController.SilentInstance; } catch { return null; } }
+        }
+
+        // Altura dos pés do Cavaleiro: base da caixa de colisão dele (é onde ele pisa).
+        // O "centro - 0.65" que o mod usava antes deixava a Uma controlada flutuando.
+        private static HeroController feetHero;
+        private static Collider2D feetCollider;
+        internal static float HeroFeet()
+        {
+            var h = Hero;
+            if (h == null) return 0f;
+            if (h != feetHero)
+            {
+                feetHero = h;
+                feetCollider = null;
+                foreach (var c in h.GetComponents<Collider2D>())
+                    if (!c.isTrigger) { feetCollider = c; break; }
+            }
+            if (feetCollider != null && feetCollider.enabled) return feetCollider.bounds.min.y;
+            return h.transform.position.y - 0.65f;
         }
 
         internal static bool InGameplay()
@@ -100,7 +130,7 @@ namespace UmaCompanions
             }
 
             bool active = InGameplay();
-            foreach (var c in Companions) c.gameObject.SetActive(active);
+            foreach (var c in Companions) c.gameObject.SetActive(active && !c.Hidden);
             if (!active) { Speed.Update(null); return; }
 
             // Carrega o progresso do slot de save atual
@@ -109,6 +139,7 @@ namespace UmaCompanions
             {
                 loadedProfile = profile;
                 Save = SaveData.Load(profile);
+                Speed.ClearBuff(); // o buff não passa de um save para outro
                 if (LostUmas.Instance == null && EnableLostUmas.Value) Root.AddComponent<LostUmas>();
                 if (LostUmas.Instance != null) LostUmas.Instance.OnSceneChanged(scene);
             }
@@ -125,15 +156,31 @@ namespace UmaCompanions
             private static HeroController hero;
             private static float baseRun, baseRunCh, baseRunChCombo;
             private static float applied = 1f;
-            private static float buffUntil, buffMult = 1f;
+            private static float buffLeft, buffMult = 1f;
 
-            public static bool BuffActive { get { return Time.time < buffUntil; } }
-            public static float BuffLeft { get { return Mathf.Max(0, buffUntil - Time.time); } }
+            public static bool BuffActive { get { return buffLeft > 0f; } }
+            public static float Multiplier { get { return applied; } }
+            public static float BuffLeft { get { return Mathf.Max(0, buffLeft); } }
+
+            public static void ClearBuff() { buffLeft = 0f; buffMult = 1f; }
 
             public static void Give(float seconds, float mult)
             {
                 buffMult = BuffActive ? Mathf.Max(buffMult, mult) : mult;
-                buffUntil = Mathf.Max(buffUntil, Time.time + seconds);
+                buffLeft = Mathf.Max(buffLeft, seconds);
+            }
+
+            // O tempo do buff só corre quando o jogador controla o Cavaleiro
+            // (não gasta em cutscene, troca de cena, queda para outra sala, diálogo etc.)
+            private static bool Controllable(HeroController h)
+            {
+                try
+                {
+                    return h.acceptingInput && !GameManager.instance.IsInSceneTransition
+                           && h.transitionState == GlobalEnums.HeroTransitionState.WAITING_TO_TRANSITION
+                           && !DialogueUI.Instance.IsOpen;
+                }
+                catch { return false; }
             }
 
             public static void Update(HeroController h)
@@ -147,8 +194,9 @@ namespace UmaCompanions
                     applied = 1f;
                 }
                 if (h == null) return;
+                if (BuffActive && Controllable(h)) buffLeft -= Time.deltaTime;
                 var save = Instance.Save;
-                float mult = (BuffActive ? buffMult : 1f) * (save != null && save.Blessing ? 1.15f : 1f);
+                float mult = (BuffActive ? buffMult : 1f) * (save != null && save.Blessing ? 1.15f : 1f) * PlayAs.SpeedBonus;
                 if (!Mathf.Approximately(mult, applied))
                 {
                     h.RUN_SPEED = baseRun * mult;

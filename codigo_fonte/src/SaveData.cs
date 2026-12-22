@@ -56,6 +56,13 @@ namespace UmaCompanions
             set { kv["lore"] = value.ToString(); Write(); }
         }
 
+        // Personagem do "Jogar como" deste slot ("" = Cavaleiro). Fica no save do slot para não passar de um save para outro.
+        public string PlayAs
+        {
+            get { string v; return kv.TryGetValue("playas", out v) ? v : ""; }
+            set { kv["playas"] = value ?? ""; Write(); }
+        }
+
         public bool IsFound(string id) { return Flag("found_" + id); }
         public void SetFound(string id) { SetFlag("found_" + id, true); }
 
@@ -72,9 +79,17 @@ namespace UmaCompanions
             if (!kv.TryGetValue(key, out v)) return false;
             var parts = v.Split('|');
             if (parts.Length != 3) return false;
+            float x, y;
+            if (!float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out x)
+                || !float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out y)) return false;
             scene = parts[0];
-            pos = new Vector2(float.Parse(parts[1], CultureInfo.InvariantCulture), float.Parse(parts[2], CultureInfo.InvariantCulture));
+            pos = new Vector2(x, y);
             return true;
+        }
+
+        public void ClearSpot(string key)
+        {
+            if (kv.Remove(key)) Write();
         }
 
         public void SetSpot(string key, string scene, Vector2 pos)

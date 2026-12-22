@@ -1,4 +1,4 @@
-# Uma Companions 2.1 (mod de Hollow Knight)
+# Uma Companions 2.2 (mod de Hollow Knight)
 
 ## História
 Um experimento da **Agnes Tachyon** (a "Fórmula Superluminal") rasgou o tecido entre os mundos.
@@ -10,7 +10,16 @@ Encontre todas, mande-as para Dirtmouth e ajude a Tachyon a calibrar a Fórmula 
 - Urara, Tachyon e Cafe seguem o Cavaleiro. Aperte **Cima** perto delas:
   - se tiverem algo da história para contar, contam (diário de laboratório / memórias da Urara);
   - senão, dão um efeito: velocidade, máscaras ou ALMA (recarga de 45 s).
-- A Tachyon às vezes dá pistas de onde está a próxima Uma perdida.
+- A Tachyon às vezes dá pistas de onde está a próxima Uma perdida e avisa quando você entra na região de uma.
+- Reações (`Reactions.cs`): dano, vida baixa, volta depois de morrer, banco (sentam e cochilam), chefe derrotado.
+- Perto de uma seta de interação do jogo (`PromptMarker`) ou de um banco, o Cima fica com o jogo.
+
+## Jogar como uma Uma
+- No menu de pausa, o painel **Jogar como** (canto superior direito, com o mouse) troca o visual do
+  Cavaleiro por uma das 9 Umas jogáveis do Party Dash (Tachyon e Cafe livres; as outras depois de encontradas),
+  com +20% de velocidade de corrida (`[JogarComo] BonusVelocidade`). A escolha é guardada por slot (`playas=` no `slot<N>.txt`).
+- Os quadros ficam em `sprites/player/<id>/<estado><n>.png`, gerados por
+  `python3 -I art/import_player.py <zips_extraidos> <pasta_sprites>`.
 
 ## Umas perdidas (região → personagem)
 | Região | Uma |

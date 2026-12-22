@@ -8,7 +8,7 @@ B="Z:${BEPINEX_CORE:-$GAME/BepInEx/core}"
 CSC="${CSC:-$HOME/.wine/drive_c/windows/mono/mono-2.0/lib/mono/4.5/csc.exe}"
 RSP=build.rsp
 : > $RSP
-for d in mscorlib netstandard System System.Core UnityEngine UnityEngine.CoreModule UnityEngine.Physics2DModule UnityEngine.IMGUIModule UnityEngine.TextRenderingModule UnityEngine.InputLegacyModule UnityEngine.ImageConversionModule Assembly-CSharp PlayMaker; do
+for d in mscorlib netstandard System System.Core UnityEngine UnityEngine.CoreModule UnityEngine.Physics2DModule UnityEngine.IMGUIModule UnityEngine.TextRenderingModule UnityEngine.InputLegacyModule UnityEngine.ImageConversionModule Assembly-CSharp PlayMaker TeamCherry.TK2D; do
   echo "-r:\"$M/$d.dll\"" >> $RSP
 done
 echo "-r:\"$B/BepInEx.dll\"" > bep.rsp
