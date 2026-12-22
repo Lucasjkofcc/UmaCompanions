@@ -90,7 +90,7 @@ namespace UmaCompanions
             {
                 var p = UmaCompanionsPlugin.Instance;
                 if (p == null || !Active || !UmaCompanionsPlugin.InGameplay()) return 1f;
-                return 1f + Mathf.Max(0f, p.PlayAsSpeedBonus.Value) / 100f;
+                return 1f + Mathf.Max(0f, p.PlayAsSpeedBonus.Value) * Traits.SpeedFactor / 100f;
             }
         }
         public static bool Active { get { return CurrentId != ""; } }
@@ -353,7 +353,8 @@ namespace UmaCompanions
                 label.normal.textColor = Color.white;
                 button = new GUIStyle(GUI.skin.button) { fontSize = 22, fontStyle = FontStyle.Bold };
             }
-            var r = new Rect(Screen.width - 410, 20, 390, 136);
+            var trait = Traits.Current;
+            var r = new Rect(Screen.width - 410, 20, 390, trait != null ? 196 : 136);
             GUI.Box(r, GUIContent.none, panel);
             GUI.Label(new Rect(r.x, r.y + 8, r.width, 26), "Uma Companions - Jogar como", title);
             if (GUI.Button(new Rect(r.x + 14, r.y + 46, 44, 44), "<", button)) Cycle(-1);
@@ -362,14 +363,23 @@ namespace UmaCompanions
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.MiddleCenter };
             int total = Options.Length - 1, open = UnlockedCount;
             string bonus = Active && UmaCompanionsPlugin.Instance.PlayAsSpeedBonus.Value > 0f
-                ? "Velocidade +" + Mathf.RoundToInt(UmaCompanionsPlugin.Instance.PlayAsSpeedBonus.Value) + "%   ·   " : "";
+                ? "Velocidade +" + Mathf.RoundToInt((SpeedBonus - 1f) * 100f) + "%   ·   " : "";
             hintStyle.normal.textColor = Active ? new Color(0.6f, 1f, 0.7f) : new Color(0.75f, 0.75f, 0.82f);
             GUI.Label(new Rect(r.x, r.y + 96, r.width, 30), bonus + "Liberadas: " + open + "/" + total
                 + (open < total ? " (encontre mais Umas)" : ""), hintStyle);
+            if (trait != null)
+            {
+                if (traitStyle == null)
+                {
+                    traitStyle = new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.UpperCenter, wordWrap = true };
+                    traitStyle.normal.textColor = new Color(1f, 0.9f, 0.55f);
+                }
+                GUI.Label(new Rect(r.x + 10, r.y + 128, r.width - 20, 62), trait.Title + "\n" + trait.Text, traitStyle);
+            }
             DrawProgress(new Rect(r.x, r.yMax + 10, r.width, 0));
         }
 
-        private GUIStyle rowStyle, hintStyle;
+        private GUIStyle rowStyle, hintStyle, traitStyle;
 
         // Umas encontradas / que faltam (com a região), Bênção e buff de velocidade
         private void DrawProgress(Rect r)

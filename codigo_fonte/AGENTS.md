@@ -38,6 +38,7 @@ uma história (prólogo, diários e epílogo). Todo o texto do jogo e da documen
 | `src/LostUmas.cs` | Posiciona as Umas perdidas na região delas e, depois de encontradas, em Dirtmouth (`Town`); `UmaNpc` |
 | `src/Story.cs` | Prólogo, chegada da Cafe (saves antigos), entradas de lore por companheira (`Owner`, `NeedFound`), epílogo e Bênção |
 | `src/PlayAs.cs` | "Jogar como": esconde o desenho do Cavaleiro (`MeshRenderer.forceRenderingOff`) e desenha uma Uma no lugar, escolhendo a pose pelo nome do clipe do `tk2dSpriteAnimator` do Cavaleiro; painel IMGUI no menu de pausa |
+| `src/Traits.cs` | Habilidade de cada Uma no "Jogar como" (tabela `All`): fator de velocidade, pulo/dash (campos do HeroController, restaurados ao trocar), caos da Gold Ship. Inverter controles = `moveVector.InvertXAxis` + troca de `left`/`right` no `HeroActions`, sempre desfeita fora do controle do jogador |
 | `src/Reactions.cs` | Reações das companheiras: `HeroController.OnTakenDamage/OnDeath`, banco (`PlayerData.atBench`), detector de região da Tachyon, chefes vencidos (campos `*Defeated`/`defeated*`/`killed<Chefe>` do `PlayerData`, lidos por reflexão) |
 | `src/DebugMode.cs` | `[Debug] ModoDebug`: painel no menu de pausa com teleporte (`GameManager.BeginSceneTransition`, sala + entrada conferidas nos arquivos `levelN`) e "liberar todas" no Jogar como |
 | `src/Dialogue.cs` | `DialogueUI`: caixa de diálogo IMGUI (Cima avança), balões, prompts, toasts |

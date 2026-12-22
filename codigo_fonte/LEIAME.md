@@ -1,4 +1,4 @@
-# Uma Companions 2.2 (mod de Hollow Knight)
+# Uma Companions 2.3 (mod de Hollow Knight)
 
 ## História
 Um experimento da **Agnes Tachyon** (a "Fórmula Superluminal") rasgou o tecido entre os mundos.
@@ -17,7 +17,7 @@ Encontre todas, mande-as para Dirtmouth e ajude a Tachyon a calibrar a Fórmula 
 ## Jogar como uma Uma
 - No menu de pausa, o painel **Jogar como** (canto superior direito, com o mouse) troca o visual do
   Cavaleiro por uma das 9 Umas jogáveis do Party Dash (Tachyon e Cafe livres; as outras depois de encontradas),
-  com +20% de velocidade de corrida (`[JogarComo] BonusVelocidade`). A escolha é guardada por slot (`playas=` no `slot<N>.txt`).
+  com bônus de velocidade (`[JogarComo] BonusVelocidade`) e uma habilidade própria (`src/Traits.cs`, `[JogarComo] Habilidades`). A escolha é guardada por slot (`playas=` no `slot<N>.txt`).
 - Os quadros ficam em `sprites/player/<id>/<estado><n>.png`, gerados por
   `python3 -I art/import_player.py <zips_extraidos> <pasta_sprites>`.
 

@@ -2,7 +2,7 @@
 
 Mod de **Hollow Knight** que traz as Umamusume para Hallownest. Haru Urara, Agnes Tachyon e Manhattan Cafe acompanham o Cavaleiro, e outras oito estão perdidas pelo reino, esperando você encontrá-las.
 
-Versão 2.2.0 · BepInEx 5.4.23.6 (já incluído) · textos em português (pt-BR)
+Versão 2.3.0 · BepInEx 5.4.23.6 (já incluído) · textos em português (pt-BR)
 
 ## Requisitos
 
@@ -100,9 +100,25 @@ Com as oito encontradas, o epílogo dá +15% de velocidade permanente e 500 Geo.
 
 Pause o jogo. No canto superior direito aparece o painel **Uma Companions - Jogar como**: clique em `<` ou `>` para trocar entre o Cavaleiro e Agnes Tachyon, Manhattan Cafe, Special Week, Silence Suzuka, Tokai Teio, Mejiro McQueen, Oguri Cap, Gold Ship e Kitasan Black. O painel usa o mouse. A escolha fica guardada em cada save: um save em que você nunca escolheu uma Uma começa com o Cavaleiro, e as Umas de um save não passam para outro.
 
-A Tachyon e a Cafe estão liberadas desde o começo. As outras aparecem na lista depois que você as encontra naquele save (se as Umas perdidas estiverem desligadas, todas ficam liberadas). Jogando com uma Uma, você corre 20% mais rápido; isso se soma ao buff das companheiras e à Bênção.
+A Tachyon e a Cafe estão liberadas desde o começo. As outras aparecem na lista depois que você as encontra naquele save (se as Umas perdidas estiverem desligadas, todas ficam liberadas). O bônus de velocidade da Uma se soma ao buff das companheiras e à Bênção.
 
-Só o visual muda: os golpes, a vida e as habilidades continuam sendo os do Cavaleiro. As animações seguem o que o Cavaleiro está fazendo (correr, pular, pulo duplo, dash, ataques para os lados, para cima e para baixo, parede, magia, concentrar, dano, morte, banco). Parada por alguns segundos, a Uma faz uma pose de espera; ao encontrar uma Uma perdida ou vencer um chefe, ela comemora. Quando você troca de personagem, as companheiras comentam. Se você escolher a Tachyon ou a Cafe, ela sai do grupo de companheiras enquanto você a controla. A Haru Urara e a Rice Shower não estão na lista porque os sprites delas no Party Dash só têm corrida.
+Cada Uma tem uma habilidade própria (aparece no painel do menu de pausa). As velocidades são com `BonusVelocidade = 20`:
+
+| Uma | Velocidade | Habilidade |
+|---|---|---|
+| Silence Suzuka | +40% → +60% | **Fuga Silenciosa**: a mais rápida; chega ao máximo após 4 s correndo sem parar |
+| Gold Ship | +20% | **Imprevisível**: a cada 12 a 25 s, dispara (×1,6 por 5 s) ou inverte os controles por 3 s |
+| Special Week | +20% | **Arrancada Final**: +50% com 2 máscaras ou menos |
+| Tokai Teio | +25% | **Teio Step**: impulso do pulo 10% maior, recarga do dash 30% menor |
+| Mejiro McQueen | +10% → +35% | **Fôlego dos Mejiro**: embala em 10 s de corrida e ganha 11 de ALMA a cada 8 s correndo |
+| Oguri Cap | +15% | **Apetite Monstruoso**: concentrar cura 1 máscara extra |
+| Kitasan Black | +25% | **Corpo Resistente**: recupera 1 máscara depois de um golpe (recarga de 60 s) |
+| Agnes Tachyon | +25% | **Velocidade Superluminal**: dash 25% mais veloz, recarga 20% menor |
+| Manhattan Cafe | +15% | **A Amiga**: 11 de ALMA a cada 12 s |
+
+A velocidade total, com todos os bônus somados, é limitada a 2,4× a do Cavaleiro.
+
+Fora isso, os golpes, a vida e os poderes continuam sendo os do Cavaleiro. As animações seguem o que o Cavaleiro está fazendo (correr, pular, pulo duplo, dash, ataques para os lados, para cima e para baixo, parede, magia, concentrar, dano, morte, banco). Parada por alguns segundos, a Uma faz uma pose de espera; ao encontrar uma Uma perdida ou vencer um chefe, ela comemora. Quando você troca de personagem, as companheiras comentam. Se você escolher a Tachyon ou a Cafe, ela sai do grupo de companheiras enquanto você a controla. A Haru Urara e a Rice Shower não estão na lista porque os sprites delas no Party Dash só têm corrida.
 
 ## Configuração
 
@@ -117,7 +133,9 @@ Depois de abrir o jogo uma vez, edite `BepInEx/config/com.umacompanions.hollowkn
 | `Altura` (seção `JogarComo`) | `1.6` | Altura da Uma controlada |
 | `ModoDebug` (seção `Debug`) | `false` | Painel de debug no menu de pausa: teleporte até cada Uma perdida e até o acampamento |
 | `LiberarTodas` (seção `Debug`) | `false` | Com o debug ligado, libera todas no "Jogar como" sem encontrá-las (também dá para marcar no painel) |
-| `BonusVelocidade` | `20` | Velocidade de corrida extra (%) jogando com uma Uma; `0` desliga |
+| `BonusVelocidade` | `20` | Velocidade de corrida extra (%) jogando com uma Uma, ajustada para cada uma; `0` desliga |
+| `Habilidades` (seção `JogarComo`) | `true` | Habilidade própria de cada Uma; `false` deixa todas iguais |
+| `GoldShipInverteControles` | `true` | `false`: a Gold Ship só dispara, sem inverter os controles |
 
 O progresso do mod fica em `BepInEx/config/UmaCompanions/slot<N>.txt`, um arquivo por slot. Apague o arquivo para recomeçar a história naquele slot.
 

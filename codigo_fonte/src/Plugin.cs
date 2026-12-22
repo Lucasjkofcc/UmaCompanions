@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace UmaCompanions
 {
-    [BepInPlugin("com.umacompanions.hollowknight", "Uma Companions", "2.2.0")]
+    [BepInPlugin("com.umacompanions.hollowknight", "Uma Companions", "2.3.0")]
     public class UmaCompanionsPlugin : BaseUnityPlugin
     {
         internal static UmaCompanionsPlugin Instance;
@@ -21,6 +21,8 @@ namespace UmaCompanions
         internal ConfigEntry<float> SpriteHeight;
         internal ConfigEntry<float> PlayerHeight;
         internal ConfigEntry<float> PlayAsSpeedBonus;
+        internal ConfigEntry<bool> EnableTraits;
+        internal ConfigEntry<bool> GolshiInverts;
         internal ConfigEntry<bool> DebugMode;
         internal ConfigEntry<bool> DebugUnlockAll;
         internal static string SpriteDir;
@@ -45,7 +47,9 @@ namespace UmaCompanions
             TalkCooldown = Config.Bind("Geral", "CooldownConversa", 45f, "Segundos entre os efeitos de cada companheira");
             SpriteHeight = Config.Bind("Visual", "AlturaSprites", 1.7f, "Altura das imagens PNG no jogo (o Cavaleiro tem ~1.3)");
             PlayerHeight = Config.Bind("JogarComo", "Altura", 1.6f, "Altura da Uma controlada no jogo (o Cavaleiro tem ~1.3)");
-            PlayAsSpeedBonus = Config.Bind("JogarComo", "BonusVelocidade", 20f, "Velocidade de corrida extra (%) enquanto joga com uma Uma. 0 = sem bônus.");
+            PlayAsSpeedBonus = Config.Bind("JogarComo", "BonusVelocidade", 20f, "Velocidade de corrida extra (%) enquanto joga com uma Uma. Cada Uma usa mais ou menos desse valor (Suzuka: o dobro ou mais). 0 = sem bônus.");
+            EnableTraits = Config.Bind("JogarComo", "Habilidades", true, "Cada Uma tem uma habilidade própria. Desligado: todas são iguais.");
+            GolshiInverts = Config.Bind("JogarComo", "GoldShipInverteControles", true, "A Gold Ship às vezes inverte os controles por 3 segundos. Desligado: ela só dispara.");
             DebugMode = Config.Bind("Debug", "ModoDebug", false, "Mostra no menu de pausa um painel para teleportar até cada Uma perdida e liberar todas no Jogar como.");
             DebugUnlockAll = Config.Bind("Debug", "LiberarTodas", false, "Com o modo debug ligado: todas as Umas ficam disponíveis no Jogar como, mesmo sem encontrá-las.");
             SpriteDir = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Info.Location), "sprites");
@@ -54,6 +58,7 @@ namespace UmaCompanions
             DontDestroyOnLoad(Root);
             Root.AddComponent<DialogueUI>();
             Root.AddComponent<PlayAs>();
+            Root.AddComponent<Traits>();
             Root.AddComponent<Reactions>();
             Root.AddComponent<DebugMode>();
 
@@ -155,6 +160,7 @@ namespace UmaCompanions
         {
             private static HeroController hero;
             private static float baseRun, baseRunCh, baseRunChCombo;
+            private const float MaxMult = 2.4f; // buffs somados não passam disso (rápido demais atravessa coisas)
             private static float applied = 1f;
             private static float buffLeft, buffMult = 1f;
 
@@ -172,7 +178,7 @@ namespace UmaCompanions
 
             // O tempo do buff só corre quando o jogador controla o Cavaleiro
             // (não gasta em cutscene, troca de cena, queda para outra sala, diálogo etc.)
-            private static bool Controllable(HeroController h)
+            internal static bool Controllable(HeroController h)
             {
                 try
                 {
@@ -196,7 +202,8 @@ namespace UmaCompanions
                 if (h == null) return;
                 if (BuffActive && Controllable(h)) buffLeft -= Time.deltaTime;
                 var save = Instance.Save;
-                float mult = (BuffActive ? buffMult : 1f) * (save != null && save.Blessing ? 1.15f : 1f) * PlayAs.SpeedBonus;
+                float mult = (BuffActive ? buffMult : 1f) * (save != null && save.Blessing ? 1.15f : 1f) * PlayAs.SpeedBonus * Traits.BoostMult;
+                mult = Mathf.Min(mult, MaxMult);
                 if (!Mathf.Approximately(mult, applied))
                 {
                     h.RUN_SPEED = baseRun * mult;

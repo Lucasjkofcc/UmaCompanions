@@ -1,5 +1,5 @@
 ==============================================================
-   UMA COMPANIONS 2.2 — mod de Hollow Knight
+   UMA COMPANIONS 2.3 — mod de Hollow Knight
    Haru Urara, Agnes Tachyon, Manhattan Cafe e mais 8 Umamusume
 ==============================================================
 
@@ -138,13 +138,23 @@ Depois de abrir o jogo uma vez, edite:
     LiberarTodas (Debug) ........ true = todas liberadas no Jogar como
     BonusVelocidade ............. % de velocidade extra jogando com uma
                                   Uma (padrão 20; 0 desliga)
+    Habilidades ................. false = todas as Umas iguais
+    GoldShipInverteControles .... false = a Gold Ship só dispara
 
   JOGAR COMO UMA UMA: pause o jogo e use os botões < e > do painel
   "Uma Companions - Jogar como", no canto superior direito (com o
   mouse). A escolha fica em cada save (save novo = Cavaleiro).
-  Golpes e habilidades são do Cavaleiro, mas a Uma corre
-  20% mais rápido. Tachyon e Cafe já vêm liberadas; as outras só
-  depois de encontradas no save.
+  Tachyon e Cafe já vêm liberadas; as outras só depois de
+  encontradas no save. Cada uma tem a sua habilidade:
+    Suzuka ..... a mais rápida; acelera mais correndo sem parar
+    Gold Ship .. do nada dispara... ou inverte os controles (3 s)
+    Special Week com 2 máscaras ou menos, corre muito mais
+    Teio ....... pula mais alto e recarrega o dash antes
+    McQueen .... embala aos poucos e ganha ALMA correndo
+    Oguri ...... concentrar cura 1 máscara extra
+    Kitasan .... recupera 1 máscara após um golpe (a cada 60 s)
+    Tachyon .... dash mais veloz e com recarga menor
+    Cafe ....... a Amiga traz ALMA a cada 12 s
   Os quadros ficam em sprites/player/<id>/ e são gerados pelo
   codigo_fonte/art/import_player.py.
 
